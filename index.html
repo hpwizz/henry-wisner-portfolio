@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Portfolio of Henry P. Wisner, data analyst: election night trackers, program dashboards, voter file analysis and BigQuery SQL.">
+<title>Henry P. Wisner | Data Analyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a results-desk page. Hero with a "reporting status" board, then case studies as two-column reports, then SQL samples in tabs. */
+:root {
+  --bg: #F3F4F7;
+  --surface: #FFFFFF;
+  --ink: #151829;
+  --muted: #565B70;
+  --line: #D8DBE5;
+  --accent: #2B45D4;
+  --accent-soft: #E3E7FB;
+  --signal: #9A6608;
+  --signal-soft: #FBF0D6;
+  --code-bg: #ECEEF4;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1120; --surface: #171A2C; --ink: #E9EBF3; --muted: #A0A6BD; --line: #2A2E45;
+    --accent: #8C9CFF; --accent-soft: #1F2547; --signal: #F0B54A; --signal-soft: #352A10; --code-bg: #121528;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1120; --surface: #171A2C; --ink: #E9EBF3; --muted: #A0A6BD; --line: #2A2E45;
+  --accent: #8C9CFF; --accent-soft: #1F2547; --signal: #F0B54A; --signal-soft: #352A10; --code-bg: #121528;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.1; }
+p { margin: 0; }
+
+/* Draft note */
+.draft {
+  background: var(--signal-soft);
+  color: var(--ink);
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.draft .wrap { padding-block: 10px; }
+.draft strong { color: var(--signal); }
+.fill {
+  background: var(--signal-soft);
+  color: var(--signal);
+  border-bottom: 1px dashed var(--signal);
+  padding: 0 3px;
+  border-radius: 2px;
+  font-weight: 500;
+}
+
+/* Top bar */
+.topbar .wrap {
+  display: flex; flex-wrap: wrap; gap: 12px 24px;
+  justify-content: space-between; align-items: center;
+  padding-block: 20px;
+}
+.mark { font-family: var(--font-display); font-weight: 700; font-stretch: 110%; letter-spacing: 0.01em; }
+.topbar nav { display: flex; gap: 20px; font-size: 15px; }
+.topbar nav a { color: var(--muted); text-decoration: none; }
+.topbar nav a:hover { color: var(--ink); }
+
+/* Hero */
+.hero .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: end;
+  padding-block: 40px 56px;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+.hero .wrap > div:first-child { container-type: inline-size; min-width: 0; }
+.hero h1 { font-size: clamp(28px, 6vw, 64px); font-weight: 800; font-stretch: 118%; letter-spacing: -0.01em; white-space: nowrap; }
+@supports (font-size: 1cqi) { .hero h1 { font-size: min(76px, 9cqi); } }
+.hero .lede { margin-top: 20px; font-size: 19px; color: var(--muted); max-width: 34em; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn {
+  display: inline-block; padding: 10px 18px; border-radius: 6px;
+  font-weight: 600; font-size: 15px; text-decoration: none;
+  border: 1px solid var(--accent);
+}
+.btn.primary { background: var(--accent); color: var(--surface); }
+.btn.ghost { color: var(--accent); background: transparent; }
+
+.board {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px 22px;
+}
+.board h2 {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+  display: flex; justify-content: space-between;
+}
+.board h2 .live { color: var(--accent); }
+.board-row { padding-block: 14px; border-bottom: 1px solid var(--line); }
+.board-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.board-row .label { font-size: 14px; color: var(--muted); }
+.board-row.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.case .result { margin-top: 16px; padding: 12px 16px; background: var(--accent-soft); border-radius: 8px; font-size: 16px; max-width: 40em; }
+.case .result b { display: block; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.board { container-type: inline-size; min-width: 0; }
+.board-row .value.tools { font-size: 13px; font-stretch: 100%; white-space: nowrap; }
+@supports (font-size: 1cqi) { .board-row .value.tools { font-size: min(18px, 3.8cqi); } }
+.board-row .value {
+  font-family: var(--font-display); font-weight: 700; font-stretch: 112%;
+  font-size: 24px; font-variant-numeric: tabular-nums;
+}
+.bar { height: 6px; background: var(--accent-soft); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 100%; background: var(--accent); }
+.cycles { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.cycles span {
+  font-family: var(--font-mono); font-size: 13px;
+  padding: 2px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--accent);
+}
+
+/* Sections */
+section.block .wrap { padding-block: 56px; }
+.section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; margin-bottom: 32px; }
+.section-head h2 { font-size: clamp(30px, 4vw, 42px); font-weight: 750; font-stretch: 112%; }
+.section-head p { color: var(--muted); max-width: 36em; }
+.rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
+
+/* Case studies */
+.cases { display: grid; gap: 28px; }
+.case {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 36px;
+}
+.case-meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.case h3 { font-size: 30px; font-weight: 750; font-stretch: 108%; margin-top: 8px; }
+.case .sub { color: var(--muted); margin-top: 6px; font-size: 17px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.tags span { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.facts { display: grid; gap: 18px; margin-top: 24px; }
+.facts dt {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 4px;
+}
+.facts dd { margin: 0; max-width: 40em; }
+.dd-list { margin: 0; padding-left: 1.2em; }
+.dd-list li { margin: 2px 0; }
+.case > .wide-facts { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; margin-top: 0; }
+.case > .wide-facts dd { max-width: none; }
+.side { display: grid; gap: 20px; align-content: start; min-width: 0; }
+.shot {
+  aspect-ratio: 16 / 10;
+  max-width: 100%;
+  border: 1.5px dashed var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  display: grid; place-items: center; text-align: center;
+  padding: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.shot b { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px; }
+.notes {
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+.notes h4 {
+  margin: 0 0 8px; font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent);
+}
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 15px; }
+.gallery { order: 3; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.gallery figure { margin: 0; min-width: 0; }
+.gallery figure.wide { grid-column: 1 / -1; }
+.gallery figure.half a, .gallery figure.half figcaption { max-width: calc(50% - 8px); }
+.gallery a { display: block; }
+.gallery img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.gallery figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.side-fig { margin: 0; }
+.side-bottom { align-self: stretch; align-content: space-between; }
+.side-fig a { display: block; }
+.side-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.side-fig figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+/* SQL */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.tab {
+  font: 500 14px var(--font-body);
+  padding: 8px 14px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+  cursor: pointer;
+}
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+}
+.panel-text { padding: 28px; display: grid; gap: 14px; align-content: start; }
+.panel-text h3 { font-size: 24px; font-weight: 700; font-stretch: 108%; }
+.panel-text p { color: var(--muted); }
+.panel-text .why { color: var(--ink); }
+pre {
+  margin: 0;
+  background: var(--code-bg);
+  border-left: 1px solid var(--line);
+  border-radius: 0 12px 12px 0;
+  padding: 24px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink);
+  min-width: 0;
+}
+pre .c { color: var(--muted); }
+pre .k { color: var(--accent); font-weight: 500; }
+pre .s { color: var(--signal); }
+.panel-text code { font-family: var(--font-mono); font-size: 0.9em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+
+/* Skills */
+.skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.skills h3 { font-size: 18px; font-weight: 700; font-stretch: 105%; margin-bottom: 10px; }
+.skills ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; color: var(--muted); }
+.skills li::before { content: "▪"; color: var(--accent); margin-right: 8px; }
+
+/* About */
+.about { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; }
+.about p + p { margin-top: 14px; }
+.contact { display: grid; gap: 12px; align-content: start; }
+.contact div { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.contact span:first-child { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+footer .wrap { padding-block: 32px 48px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 860px) {
+  .hero .wrap, .case, .about { grid-template-columns: 1fr; }
+  .panel, .gallery { grid-template-columns: 1fr; }
+  .case > .wide-facts { grid-template-columns: 1fr; }
+  pre { border-left: 0; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; }
+  .skills { grid-template-columns: 1fr; }
+  .case { padding: 24px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar span { animation: fill 1.2s ease-out both; }
+  @keyframes fill { from { width: 30%; } to { width: 100%; } }
+}
+</style>
+<style>
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="mark">Henry P. Wisner</div>
+    <nav aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#sql">SQL</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Data analyst · SQL · Dashboards · Targeting</div>
+      <h1>Henry P. Wisner</h1>
+      <p class="lede">I build reporting for organizers, leadership, and partners: metrics dashboards, program funnels, and post-election reports. Most of my work starts with the project's audience, happens in BigQuery, and ends in a dashboard people check every day.</p>
+      <div class="cta">
+        <a class="btn primary" href="#work">See the work</a>
+        <a class="btn ghost" href="https://drive.google.com/file/d/1Gvq_b6hZergIpx0IWQZORXUEtTBOO01x/view?usp=drive_link" target="_blank" rel="noopener">View resume</a>
+        <a class="btn ghost" href="#sql">Read SQL samples</a>
+      </div>
+    </div>
+    <aside class="board" aria-label="At a glance">
+      <h2><span>At a glance</span></h2>
+      <div class="board-row stats">
+        <div>
+          <div class="value">16+ years</div>
+          <div class="label">in progressive organizing</div>
+        </div>
+        <div>
+          <div class="value">8+ years</div>
+          <div class="label">in data management and analysis</div>
+        </div>
+      </div>
+      <div class="board-row">
+        <div class="label">Main tools</div>
+        <div class="value tools">BigQuery · Claude · Sheets · Looker · Hex · EveryAction</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="block" id="work">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Case studies</h2>
+      <p>Each project covers the question, the data, what I built, and the judgment calls that make the numbers trustworthy. Screenshots are rebuilt mockups of the dashboards, with the figures replaced by x’s.</p>
+    </div>
+
+    <div class="cases">
+
+      <article class="case">
+        <div>
+          <div class="case-meta">Post-election review · 2024 cycle</div>
+          <h3>Annual Program Reviews</h3>
+          <p class="sub">Who our program reached, how they engaged, and whether we impacted campus turnout or voting culture.</p>
+          <p class="result"><b>Result</b>A memo and dashboard reviewing our program's toplines, the historical context of that work, and its impact on voter turnout.</p>
+          <div class="tags"><span>Voter file match</span><span>Turnout analysis</span><span>Multi-channel outreach</span><span>Looker Studio</span></div>
+        </div>
+        <div class="side">
+          <div class="notes">
+            <h4>Method notes</h4>
+            <ul>
+              <li>Turnout appears next to modeled turnout scores, so groups that were already likely to vote don't look like program wins.</li>
+              <li>Vote history data was captured independently for each state to ensure the most accurate voting data.</li>
+              <li>Outreach data is standardized across many tools and counts are unique people, so repeat outreach doesn't inflate totals.</li>
+            </ul>
+          </div>
+        </div>
+        <dl class="facts wide-facts">
+            <div><dt>The question</dt><dd>After every year, our leadership team wants to know how many people our programs reached, who they were, and whether they turned out to vote.</dd></div>
+            <div><dt>The data</dt><dd><ul class="dd-list"><li>Voter registration and pledge-to-vote records</li><li>Call and text lists with conversation outcomes</li><li>Volunteer lists and shift data</li><li>Voter file vote histories, early vote data, and modeled turnout scores</li></ul></dd></div>
+            <div><dt>What I built</dt><dd>A multi-page review examining youth turnout overall, our program toplines, match rates and turnout rates by program, call and text reach by demographic, and turnout rates by number of conversations and layered contact types.</dd></div>
+            <div><dt>What it showed</dt><dd>Takeaways varied year to year. In general, people our program engaged repeatedly overperformed their modeled turnout, and layered multi-mode outreach helped grow that overperformance.</dd></div>
+            <div><dt>Outcome</dt><dd>These reviews became the starting point for building the next cycle's plan. After 2024, we used the review's takeaways to shift our structure and move toward more online, multi-channel outreach.</dd></div>
+        </dl>
+        <div class="gallery">
+          <figure class="wide">
+            <a href="shots/review-youth-turnout.png" target="_blank" rel="noopener"><img src="shots/review-youth-turnout.png" alt="Table and charts of national youth turnout from 2016 to 2024 compared with total turnout" loading="lazy"></a>
+            <figcaption>National youth turnout, 2016 to 2024, against total turnout (sample data)</figcaption>
+          </figure>
+          <figure class="wide">
+            <a href="shots/review-multimodal.png" target="_blank" rel="noopener"><img src="shots/review-multimodal.png" alt="Bar charts of 2024 turnout by number of call conversations and by combination of contact types, each next to modeled turnout scores" loading="lazy"></a>
+            <figcaption>Turnout by number of conversations and by combination of contact types (sample data)</figcaption>
+          </figure>
+          <figure class="wide">
+            <a href="shots/contact-convo-combos.png" target="_blank" rel="noopener"><img src="shots/contact-convo-combos.png" alt="Grouped bar chart of turnout and average turnout score for a voting conversation alone and with text and call follow-ups" loading="lazy"></a>
+            <figcaption>Turnout by voting conversation and follow-up, against each group's turnout score (sample data)</figcaption>
+          </figure>
+          <figure>
+            <a href="shots/contacts-rates.png" target="_blank" rel="noopener"><img src="shots/contacts-rates.png" alt="Bar charts comparing ballot return rate and average turnout score for texted voters and two no-contact groups" loading="lazy"></a>
+            <figcaption>Ballot return rate and turnout scores by contact method (sample data)</figcaption>
+          </figure>
+          <figure>
+            <a href="shots/contact-convo-impact.png" target="_blank" rel="noopener"><img src="shots/contact-convo-impact.png" alt="Bar chart comparing turnout for voters texted or called without a voting conversation and with one" loading="lazy"></a>
+            <figcaption>Turnout with and without a voting conversation (sample data)</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="case">
+        <div>
+          <div class="case-meta">Live results · Election night 2026</div>
+          <h3>Election Night Tracker</h3>
+          <p class="sub">Campus turnout and vote share against comparison campuses, plus every race leadership was watching.</p>
+          <p class="result"><b>Result</b>Leadership, Communications, Social, and Development teams used the tracker live to report campus results against historical comparisons.</p>
+          <div class="tags"><span>AP results</span><span>Precinct geography</span><span>Live refresh</span><span>Comparison design</span></div>
+        </div>
+        <div class="gallery">
+          <figure class="wide">
+            <a href="shots/election-turnout-time.png" target="_blank" rel="noopener"><img src="shots/election-turnout-time.png" alt="Turnout over time for three selected campuses, 2018, 2022 and 2026, core and comparison" loading="lazy"></a>
+            <figcaption>Turnout over time: one chart per selected campus (sample data)</figcaption>
+          </figure>
+          <figure class="wide">
+            <a href="shots/election-party-share.png" target="_blank" rel="noopener"><img src="shots/election-party-share.png" alt="Share of campus votes by party for core and comparison campuses, 2018 to 2026" loading="lazy"></a>
+            <figcaption>Share of campus votes by party, core vs. comparison campuses (sample data)</figcaption>
+          </figure>
+        </div>
+        <div class="side">
+          <div class="notes">
+            <h4>Method notes</h4>
+            <ul>
+              <li>Our team mapped campuses to precincts using youth density rates.</li>
+              <li>Comparing core campuses with comparison campuses and statewide results separates program effects from statewide shifts.</li>
+              <li>Precinct IDs that didn't match the official 2026 boundaries were fixed with a manual crosswalk for split and merged precincts.</li>
+              <li>North Carolina counties report Election Day votes only, so we compared to historical Election Day counts only, comparing like for like.</li>
+            </ul>
+          </div>
+        </div>
+        <dl class="facts wide-facts">
+            <div><dt>The question</dt><dd>How did turnout and Democratic vote share on campus change from past years? How did core campuses perform versus comparison campuses? How were the Senate, House, Governor, and state legislative races going?</dd></div>
+            <div><dt>The data</dt><dd><ul class="dd-list"><li>Voter file precinct data</li><li>IPEDS campus data and maps</li><li>Precinct-level results pulled from state and county election sites</li><li>AP results</li></ul></dd></div>
+            <div><dt>What I built</dt><dd>Campus toplines, core vs. comparison charts across three cycles, a precincts-reported tracker, and chamber control views for federal and state legislative races.</dd></div>
+            <div><dt>Outcome</dt><dd>It ran live through election night and the count that followed, tracking every core and comparison campus until all of its precincts reported. Leadership could report campus results against a fair comparison instead of raw turnout alone, and our Communications, Social and Development teams used the dashboard to share content about our work and its impact.</dd></div>
+        </dl>
+      </article>
+
+      <article class="case">
+        <div>
+          <div class="case-meta">Trend analysis · 2018 / 2022 / 2026</div>
+          <h3>Youth Early Vote Comparisons</h3>
+          <p class="sub">Is youth early voting ahead of past cycles, while voting is still under way?</p>
+          <p class="result"><b>Result</b>Flagged low youth ballot return rates in Michigan and Pennsylvania, which led to an extra text and social campaign in both states. Michigan ended up surging and surpassing past years, while Pennsylvania continued to trail 2022.</p>
+          <div class="tags"><span>Time-aligned comparison</span><span>BigQuery</span><span>State drill-down</span></div>
+        </div>
+        <div class="gallery">
+          <figure class="wide">
+            <a href="shots/earlyvote-toplines.png" target="_blank" rel="noopener"><img src="shots/earlyvote-toplines.png" alt="Youth early vote toplines comparing 2026 with 2022 nationally and in Georgia, Iowa, Michigan and North Carolina" loading="lazy"></a>
+            <figcaption>Toplines: 2026 vs. 2022 at the same point, nationally and by state (sample data)</figcaption>
+          </figure>
+          <figure class="wide">
+            <a href="shots/earlyvote-cumulative.png" target="_blank" rel="noopener"><img src="shots/earlyvote-cumulative.png" alt="Cumulative 18 to 29 early voters by days before Election Day for 2018, 2022 and 2026 in priority states" loading="lazy"></a>
+            <figcaption>Cumulative 18–29 early voters by days before Election Day (sample data)</figcaption>
+          </figure>
+        </div>
+        <div class="side">
+          <div class="notes">
+            <h4>Method notes</h4>
+            <ul>
+              <li>Each cycle is cut at the same number of days before Election Day, so 2026 is never compared with a finished 2022.</li>
+              <li>National totals count only states with data in both cycles being compared.</li>
+              <li>Return rates leave out all-mail states, where every voter gets a ballot.</li>
+              <li>2018 has no request dates, so it shows no return rate instead of a misleading one.</li>
+            </ul>
+          </div>
+        </div>
+        <dl class="facts wide-facts">
+            <div><dt>The question</dt><dd>Leadership wanted to know each morning whether 18–29 early voting was ahead of 2022 and 2018, nationally and in priority states.</dd></div>
+            <div><dt>The data</dt><dd><ul class="dd-list"><li>Historical early vote data</li><li>Daily 2026 early vote data updates</li><li>Voter file data</li></ul></dd></div>
+            <div><dt>What I built</dt><dd>National, priority-state and all-state views: cumulative curves by days before Election Day, youth share of all early voters, party mix, and ballot return rates.</dd></div>
+            <div><dt>Outcome</dt><dd>It gave leadership a same-day read on youth early voting in every state until early voting ended, always compared with 2022 and 2018 at the same point. This allowed leadership to adjust programs and resource allocation as needed.</dd></div>
+        </dl>
+      </article>
+
+      <article class="case">
+        <div>
+          <div class="case-meta">Program analytics · 2026 cycle</div>
+          <h3>VOTE-E Dashboard</h3>
+          <p class="sub">Reporting for a chatbot that helps young people register and plan to vote.</p>
+          <p class="result"><b>Result</b>Showed YouTube content was best at converting, and moved partner outreach to prioritize YouTube where possible.</p>
+          <div class="tags"><span>BigQuery</span><span>Funnel analysis</span><span>Attribution</span><span>Voter file match</span></div>
+        </div>
+        <div class="gallery">
+          <figure class="wide">
+            <a href="shots/votee-hours.png" target="_blank" rel="noopener"><img src="shots/votee-hours.png" alt="Bar chart of conversations by hour of day, split into business hours and off-hours" loading="lazy"></a>
+            <figcaption>When voters reach out, by hour of day (sample data)</figcaption>
+          </figure>
+          <figure class="wide">
+            <a href="shots/votee-topics.png" target="_blank" rel="noopener"><img src="shots/votee-topics.png" alt="Stacked area chart of the share of each week's questions by topic: registration, ballot and candidates, and dates and locations" loading="lazy"></a>
+            <figcaption>What voters ask about, week by week (sample data)</figcaption>
+          </figure>
+        </div>
+        <div class="side">
+          <div class="notes">
+            <h4>Method notes</h4>
+            <ul>
+              <li>Every funnel step uses the same denominator, so drop-offs compare directly.</li>
+              <li>Conversation times use the voter's local time from their state on file, fall back to Eastern, and show what share had a state.</li>
+              <li>Demographics include only voter-file-matched people, with the match rate shown beside them.</li>
+            </ul>
+          </div>
+        </div>
+        <dl class="facts wide-facts">
+            <div><dt>The question</dt><dd>The program team needed one place to see who the chatbot reached, where people dropped off, and which partners and sources brought in people who went on to register.</dd></div>
+            <div><dt>The data</dt><dd><ul class="dd-list"><li>Conversation logs</li><li>Registration link clicks and completions</li><li>Vote plan steps</li><li>Partner and source attribution</li><li>Voter file data</li></ul></dd></div>
+            <div><dt>What I built</dt><dd>A multi-tab dashboard measuring program toplines, a voter registration funnel, a vote plan funnel, partner and source breakdowns, a voter file profile of users, and question topics by week.</dd></div>
+            <div><dt>Outcome</dt><dd>The program team checked it throughout the 2026 cycle, and it refreshed daily from BigQuery. When the vote plan flow launched in October, we added it as a second funnel so the team could see exactly where people stopped. We moved partner outreach from Twitch alone to Twitch and YouTube after the source breakdown showed YouTube content converting best.</dd></div>
+        </dl>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="block" id="sql">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>SQL samples</h2>
+      <p>BigQuery from the projects above, simplified from production models and with table names made generic. The first three are the models behind the dashboards; the rest solve problems that would otherwise give wrong numbers or a large bill.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="SQL samples">
+      <button class="tab" role="tab" id="tab-5" aria-controls="panel-5" aria-selected="true">Lining up election cycles</button>
+      <button class="tab" role="tab" id="tab-6" aria-controls="panel-6" aria-selected="false">One registration table</button>
+      <button class="tab" role="tab" id="tab-7" aria-controls="panel-7" aria-selected="false">Chatbot funnel</button>
+      <button class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false">No-contact group</button>
+      <button class="tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false">Cutting query cost</button>
+      <button class="tab" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false">Precinct crosswalk</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-5" aria-labelledby="tab-5">
+      <div class="panel-text">
+        <h3>Lining up three election cycles</h3>
+        <p>Elections fall on different dates, so comparing 2026 with 2022 by calendar date is misleading.</p>
+        <p class="why">Every cycle goes on one axis, days before Election Day. A spine of every state, age group and day guarantees a row even when no ballots came in, so cumulative totals and charts never skip a gap. One cycle column replaces three copies of the same logic.</p>
+      </div>
+<pre><code>WITH elections AS (
+  SELECT * FROM UNNEST([
+    STRUCT(2018 AS cycle, DATE '2018-11-06' AS election_date),
+    STRUCT(2022, DATE '2022-11-08'),
+    STRUCT(2026, DATE '2026-11-03')
+  ])
+),
+
+-- one row for every cycle x state x age group x day, 50 days out to the day after
+spine AS (
+  SELECT e.cycle, e.election_date, days_out, state, age_bucket
+  FROM elections e
+  CROSS JOIN UNNEST(GENERATE_ARRAY(-1, 50)) AS days_out
+  CROSS JOIN UNNEST(['GA', 'IA', 'MI', 'NC', 'PA', 'TX', 'VA']) AS state
+  CROSS JOIN UNNEST(['18-29', '30-49', '50+', 'Unknown']) AS age_bucket
+),
+
+daily AS (
+  SELECT
+    b.cycle,
+    b.state,
+    b.age_bucket,
+    DATE_DIFF(e.election_date, b.event_date, DAY) AS days_out,
+    COUNTIF(b.event = 'request')                  AS requests,
+    COUNTIF(b.event = 'vote')                     AS votes
+  FROM `project.earlyvote.ballot_events` b
+  JOIN elections e USING (cycle)
+  GROUP BY 1, 2, 3, 4
+)
+
+SELECT
+  s.cycle,
+  s.state,
+  s.age_bucket,
+  s.days_out,
+  DATE_SUB(s.election_date, INTERVAL s.days_out DAY) AS calendar_date,
+  COALESCE(d.requests, 0)                            AS requests,
+  COALESCE(d.votes, 0)                               AS votes,
+  SUM(COALESCE(d.votes, 0)) OVER (
+    PARTITION BY s.cycle, s.state, s.age_bucket
+    ORDER BY s.days_out DESC
+  )                                                  AS cumulative_votes
+FROM spine s
+LEFT JOIN daily d
+  USING (cycle, state, age_bucket, days_out);</code></pre>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-6" aria-labelledby="tab-6" hidden>
+      <div class="panel-text">
+        <h3>One registration table from many tools</h3>
+        <p>Registrations arrive through our own forms and a partner tool, and campus comes from a separate survey question.</p>
+        <p class="why">This stacks the sources into one table, attaches each person's most recent campus answer, and keeps one row per person. <code>QUALIFY</code> filters on the window function directly, so there's no extra step to number rows and filter them later.</p>
+      </div>
+<pre><code>WITH campus AS (
+  SELECT
+    person_id,
+    SPLIT(response_name, ' - ')[SAFE_OFFSET(0)] AS campus_state,
+    SPLIT(response_name, ' - ')[SAFE_OFFSET(1)] AS campus
+  FROM `project.crm.survey_responses`
+  WHERE question_id IN (1001, 1002)         -- 2025 and 2026 campus questions
+    AND response_name LIKE '% - %'
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY person_id
+    ORDER BY date_canvassed DESC
+  ) = 1                                     -- latest answer only
+),
+
+registrations AS (
+  SELECT person_id, email, phone, submitted_at AS registered_at,
+         'Online form' AS source
+  FROM `project.crm.vr_form_submissions`
+  UNION ALL
+  SELECT person_id, email, phone, completed_at AS registered_at,
+         'Partner tool' AS source
+  FROM `project.partners.vr_completions`
+  WHERE status = 'Complete'
+)
+
+SELECT
+  r.person_id,
+  r.email,
+  r.phone,
+  r.registered_at,
+  r.source,
+  c.campus,
+  c.campus_state
+FROM registrations r
+LEFT JOIN campus c
+  ON r.person_id = c.person_id
+WHERE r.registered_at &gt;= '2025-01-01'
+QUALIFY ROW_NUMBER() OVER (
+  PARTITION BY COALESCE(r.person_id, r.email, r.phone)
+  ORDER BY r.registered_at DESC
+) = 1;                                      -- one row per person</code></pre>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-7" aria-labelledby="tab-7" hidden>
+      <div class="panel-text">
+        <h3>A funnel that ignores spam</h3>
+        <p>A bot flooded the chatbot with the same few prompts, which inflated every count. We spotted the spike, identified the prompts it was sending, and took action to exclude that spam from reporting.</p>
+        <p class="why">The filter drops whole conversations that contain a known spam prompt, not just the spam messages. Every step is counted in one pass with conditional aggregation, and each is divided by the same starting number so drop-offs compare directly.</p>
+      </div>
+<pre><code>WITH conversations AS (
+  SELECT DISTINCT m.conversation_id, m.partner
+  FROM `project.chatbot.messages` m
+  WHERE m.role = 'human'
+    AND m.conversation_date &gt;= '2026-01-01'
+    AND NOT EXISTS (                        -- drop conversations with a spam prompt
+      SELECT 1
+      FROM `project.chatbot.messages` s
+      JOIN `project.chatbot.spam_prompts` p
+        ON s.content = p.prompt
+      WHERE s.conversation_id = m.conversation_id
+    )
+),
+
+steps AS (
+  SELECT
+    c.partner,
+    COUNT(DISTINCT c.conversation_id) AS talked_to_bot,
+    COUNT(DISTINCT IF(e.event = 'link_sent', c.conversation_id, NULL)) AS got_link,
+    COUNT(DISTINCT IF(e.event = 'started',   c.conversation_id, NULL)) AS started,
+    COUNT(DISTINCT IF(e.event = 'completed', c.conversation_id, NULL)) AS completed
+  FROM conversations c
+  LEFT JOIN `project.chatbot.events` e
+    ON c.conversation_id = e.conversation_id
+  GROUP BY c.partner
+)
+
+SELECT
+  partner,
+  talked_to_bot,
+  got_link,
+  started,
+  completed,
+  SAFE_DIVIDE(got_link,  talked_to_bot) AS pct_got_link,
+  SAFE_DIVIDE(started,   talked_to_bot) AS pct_started,
+  SAFE_DIVIDE(completed, talked_to_bot) AS pct_completed
+FROM steps
+ORDER BY talked_to_bot DESC;</code></pre>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
+      <div class="panel-text">
+        <h3>A comparison group that survives NULLs</h3>
+        <p>The no-contact group is every 18–29 voter in the program states who never got a text or call.</p>
+        <p class="why"><code>NOT IN</code> returns nothing at all if the contact list holds a single NULL ID. <code>NOT EXISTS</code> gives the right answer either way.</p>
+      </div>
+<pre><code>no_contact <span class="k">AS</span> (
+  <span class="k">SELECT</span>
+    <span class="k">'no contact'</span> <span class="k">AS</span> method,
+    v.voter_id
+  <span class="k">FROM</span> `project.voterfile.national_file` v
+  <span class="k">WHERE</span> v.age <span class="k">BETWEEN</span> 18 <span class="k">AND</span> 29
+    <span class="k">AND</span> v.state <span class="k">IN</span> (<span class="k">'GA'</span>, <span class="k">'MI'</span>, <span class="k">'NC'</span>)   <span class="c">-- same states as the program</span>
+    <span class="k">AND NOT EXISTS</span> (
+      <span class="k">SELECT</span> 1
+      <span class="k">FROM</span> contacted c
+      <span class="k">WHERE</span> c.voter_id = v.voter_id
+    )
+),
+
+all_groups <span class="k">AS</span> (
+  <span class="k">SELECT</span> method, voter_id <span class="k">FROM</span> contacted
+  <span class="k">UNION ALL</span>
+  <span class="k">SELECT</span> method, voter_id <span class="k">FROM</span> no_contact
+)</code></pre>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
+      <div class="panel-text">
+        <h3>Read the big table once</h3>
+        <p>BigQuery bills by data read, and a CTE can be re-run every time a query references it.</p>
+        <p class="why">Saving a narrow, filtered copy of the national voter file as a temp table means the expensive read happens once. Every later step reads the small copy.</p>
+      </div>
+<pre><code><span class="c">-- 1. contacts: read once</span>
+<span class="k">CREATE TEMP TABLE</span> contacted <span class="k">AS</span>
+<span class="k">SELECT DISTINCT</span> method, voter_id
+<span class="k">FROM</span> `project.contacts.texts_and_calls`;
+
+<span class="c">-- 2. national file: only the rows and columns needed</span>
+<span class="k">CREATE TEMP TABLE</span> voters_slim <span class="k">AS</span>
+<span class="k">SELECT</span> voter_id, age, state, turnout_score
+<span class="k">FROM</span> `project.voterfile.national_file`
+<span class="k">WHERE</span> (age <span class="k">BETWEEN</span> 18 <span class="k">AND</span> 29 <span class="k">AND</span> state <span class="k">IN</span> (<span class="k">'GA'</span>, <span class="k">'MI'</span>, <span class="k">'NC'</span>))
+   <span class="k">OR</span> voter_id <span class="k">IN</span> (<span class="k">SELECT</span> voter_id <span class="k">FROM</span> contacted);
+
+<span class="c">-- 3. every later step joins voters_slim, not the national file</span>
+<span class="k">SELECT</span>
+  v.state,
+  g.method,
+  <span class="k">ROUND</span>(<span class="k">AVG</span>(v.turnout_score) / 100, 4)                        <span class="k">AS</span> avg_turnout_score,
+  <span class="k">APPROX_QUANTILES</span>(v.turnout_score, 100)[<span class="k">OFFSET</span>(50)] / 100 <span class="k">AS</span> median_turnout_score
+<span class="k">FROM</span> all_groups g
+<span class="k">LEFT JOIN</span> voters_slim v <span class="k">ON</span> g.voter_id = v.voter_id
+<span class="k">GROUP BY</span> v.state, g.method;</code></pre>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4" hidden>
+      <div class="panel-text">
+        <h3>Fixing precincts that don't line up</h3>
+        <p>Results and official boundaries agreed on almost every precinct ID. About 25 statewide didn't, mostly precincts that were split or merged.</p>
+        <p class="why">A small hand-checked crosswalk maps each odd shape ID to its results ID. Pieces of a split precinct merge back into one polygon, so vote counts land on the right shape.</p>
+      </div>
+<pre><code>precinct_crosswalk <span class="k">AS</span> (
+  <span class="k">SELECT</span> * <span class="k">FROM UNNEST</span>([
+    <span class="k">STRUCT</span>(<span class="k">'LENOIR'</span> <span class="k">AS</span> county, <span class="k">'PH1'</span> <span class="k">AS</span> shapes_pid, <span class="k">'PH'</span> <span class="k">AS</span> results_pid),
+    <span class="k">STRUCT</span>(<span class="k">'LENOIR'</span>,           <span class="k">'PH2'</span>,               <span class="k">'PH'</span>)
+  ])
+),
+
+precinct_shapes <span class="k">AS</span> (
+  <span class="k">SELECT</span>
+    <span class="k">UPPER</span>(<span class="k">TRIM</span>(s.county_name))                          <span class="k">AS</span> county_name,
+    <span class="k">COALESCE</span>(x.results_pid, <span class="k">UPPER</span>(<span class="k">TRIM</span>(s.precinct_id))) <span class="k">AS</span> precinct_id,
+    <span class="k">ST_UNION_AGG</span>(s.geometry)                            <span class="k">AS</span> geometry
+  <span class="k">FROM</span> `project.geo.precinct_shapes` s
+  <span class="k">LEFT JOIN</span> precinct_crosswalk x
+    <span class="k">ON</span>  <span class="k">UPPER</span>(<span class="k">TRIM</span>(s.county_name)) = x.county
+    <span class="k">AND</span> <span class="k">UPPER</span>(<span class="k">TRIM</span>(s.precinct_id)) = x.shapes_pid
+  <span class="k">WHERE</span> <span class="k">TRIM</span>(s.precinct_id) != <span class="k">''</span>
+  <span class="k">GROUP BY</span> 1, 2
+)</code></pre>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="block" id="skills">
+  <div class="wrap">
+    <div class="section-head"><h2>Tools and methods</h2></div>
+    <div class="skills">
+      <div>
+        <h3>Data</h3>
+        <ul>
+          <li>SQL in BigQuery</li>
+          <li>Voter file data and matching</li>
+          <li>AP election results</li>
+          <li>Precinct geography</li>
+          <li>Public data such as IPEDS</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Reporting</h3>
+        <ul>
+          <li>Looker Studio</li>
+          <li>Custom web dashboards</li>
+          <li>Google Sheets</li>        </ul>
+      </div>
+      <div>
+        <h3>Methods</h3>
+        <ul>
+          <li>Funnel and conversion analysis</li>
+          <li>Comparisons across election cycles</li>
+          <li>Comparison groups for program evaluation</li>
+          <li>Cost-aware query design</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="block" id="about">
+  <div class="wrap about">
+    <div>
+      <div class="section-head" style="margin-bottom:20px"><h2>About</h2></div>
+      <p>I've worked in organizing for more than 16 years, including more than 8 years in data management and analysis. Most recently I've built reporting for youth voter registration and turnout programs. I like work where the data is messy, the deadline is real, and the people reading the dashboard need to make a decision that day.</p>
+      <p>I built reporting systems that are easily scalable, replicable, and comparable over time, so each cycle's work makes the next one faster.</p>
+    </div>
+    <div class="contact" aria-label="Contact">
+      <div><span>Email</span><span>henry.wisner06@gmail.com</span></div>
+      <div><span>LinkedIn</span><a href="https://www.linkedin.com/in/henrypwisner06/" target="_blank" rel="noopener">linkedin.com/in/henrypwisner06</a></div>      <div><span>Resume</span><a href="https://drive.google.com/file/d/1Gvq_b6hZergIpx0IWQZORXUEtTBOO01x/view?usp=drive_link" target="_blank" rel="noopener">View resume (PDF)</a></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  // Highlight every SQL sample the same way: comments, quoted strings, keywords.
+  var KW = /\b(WITH|SELECT|FROM|WHERE|AND|OR|NOT|IN|AS|ON|JOIN|LEFT|CROSS|UNNEST|GROUP|BY|ORDER|DESC|ASC|COUNT|COUNTIF|DISTINCT|SUM|AVG|ROUND|OVER|PARTITION|QUALIFY|ROW_NUMBER|UNION|ALL|CREATE|TEMP|TABLE|REPLACE|EXISTS|CASE|WHEN|THEN|ELSE|END|IF|NULL|USING|DATE|DATE_DIFF|DATE_SUB|INTERVAL|DAY|STRUCT|SAFE_DIVIDE|SAFE_OFFSET|OFFSET|SPLIT|COALESCE|GENERATE_ARRAY|BETWEEN|LIKE|LOGICAL_OR|APPROX_QUANTILES|UPPER|TRIM|ST_UNION_AGG|IS)\b/;
+  var TOKEN = new RegExp("('[^']*')|" + KW.source, 'g');
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function line(l) {
+    var inStr = false, cut = -1;
+    for (var i = 0; i < l.length - 1; i++) {
+      if (l[i] === "'") inStr = !inStr;
+      if (!inStr && l[i] === '-' && l[i + 1] === '-') { cut = i; break; }
+    }
+    var code = cut < 0 ? l : l.slice(0, cut), note = cut < 0 ? '' : l.slice(cut);
+    var out = esc(code).replace(TOKEN, function (m, str) {
+      return str ? '<span class="s">' + m + '</span>' : '<span class="k">' + m + '</span>';
+    });
+    return out + (note ? '<span class="c">' + esc(note) + '</span>' : '');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('pre code'), function (el) {
+    el.innerHTML = el.textContent.split('\n').map(line).join('\n');
+  });
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function select(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.tabIndex = i === 0 ? 0 : -1;
+    t.addEventListener('click', function () { select(t); });
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      var next = tabs[(i + d + tabs.length) % tabs.length];
+      select(next); next.focus();
+    });
+  });
+})();
+</script>
+</body>
+</html>
