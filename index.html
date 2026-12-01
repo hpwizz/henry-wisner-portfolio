@@ -260,6 +260,8 @@ pre .s { color: var(--signal); }
 .skills h3 { font-size: 18px; font-weight: 700; font-stretch: 105%; margin-bottom: 10px; }
 .skills ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; color: var(--muted); }
 .skills li::before { content: "▪"; color: var(--accent); margin-right: 8px; }
+.skills .sub-list { margin: 6px 0 0 18px; gap: 4px; }
+.skills .sub-list li::before { content: "–"; }
 
 /* About */
 .about { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; }
@@ -770,24 +772,39 @@ precinct_shapes <span class="k">AS</span> (
         <ul>
           <li>SQL in BigQuery</li>
           <li>Voter file data and matching</li>
+          <li>Modeled turnout and support scores</li>
+          <li>Early vote and ballot return files</li>
+          <li>CRM and outreach data (text, call, volunteer shifts)</li>
           <li>AP election results</li>
           <li>Precinct geography</li>
-          <li>Public data such as IPEDS</li>
+          <li>Public data such as IPEDS and US Census</li>
         </ul>
       </div>
       <div>
         <h3>Reporting</h3>
         <ul>
-          <li>Looker Studio</li>
-          <li>Custom web dashboards</li>
-          <li>Google Sheets</li>        </ul>
+          <li>Web dashboards</li>
+          <li>BI reporting tools
+            <ul class="sub-list">
+              <li>Looker Studio</li>
+              <li>Hex</li>
+              <li>Tableau</li>
+            </ul>
+          </li>
+          <li>Google Sheets</li>
+          <li>Microsoft Excel</li>
+          <li>Memos and post-election reviews</li>
+        </ul>
       </div>
       <div>
         <h3>Methods</h3>
         <ul>
           <li>Funnel and conversion analysis</li>
-          <li>Comparisons across election cycles</li>
-          <li>Comparison groups for program evaluation</li>
+          <li>Time-aligned comparisons across election cycles</li>
+          <li>Control groups for program evaluation</li>
+          <li>Turnout/support against modeled turnout/support</li>
+          <li>Layered, multi-channel contact analysis</li>
+          <li>A/B testing</li>
           <li>Cost-aware query design</li>
         </ul>
       </div>
