@@ -7,34 +7,36 @@
 <title>Henry P. Wisner | Data Analyst</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a results-desk page. Hero with a "reporting status" board, then case studies as two-column reports, then SQL samples in tabs. */
 :root {
-  --bg: #F3F4F7;
+  /* Colors and type match the resume: Lato, blue #1F5F8B, ink #1F2933, gray #6B7280 */
+  --bg: #F4F7FA;
   --surface: #FFFFFF;
-  --ink: #151829;
-  --muted: #565B70;
-  --line: #D8DBE5;
-  --accent: #2B45D4;
-  --accent-soft: #E3E7FB;
-  --signal: #9A6608;
-  --signal-soft: #FBF0D6;
-  --code-bg: #ECEEF4;
-  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ink: #1F2933;
+  --muted: #5F6875;
+  --line: #D5DFE8;
+  --accent: #1F5F8B;
+  --accent-soft: #E3EDF5;
+  --signal: #2F7FB3;
+  --signal-soft: #E6F1F9;
+  --code-bg: #EDF2F7;
+  --font-display: "Lato", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Lato", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Lato", "Helvetica Neue", Arial, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0F1120; --surface: #171A2C; --ink: #E9EBF3; --muted: #A0A6BD; --line: #2A2E45;
-    --accent: #8C9CFF; --accent-soft: #1F2547; --signal: #F0B54A; --signal-soft: #352A10; --code-bg: #121528;
+    --bg: #0E151C; --surface: #15202A; --ink: #E6EDF3; --muted: #9DAAB7; --line: #26384A;
+    --accent: #7DB6DE; --accent-soft: #17324A; --signal: #A9D2EE; --signal-soft: #17324A; --code-bg: #101A23;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0F1120; --surface: #171A2C; --ink: #E9EBF3; --muted: #A0A6BD; --line: #2A2E45;
-  --accent: #8C9CFF; --accent-soft: #1F2547; --signal: #F0B54A; --signal-soft: #352A10; --code-bg: #121528;
+  --bg: #0E151C; --surface: #15202A; --ink: #E6EDF3; --muted: #9DAAB7; --line: #26384A;
+  --accent: #7DB6DE; --accent-soft: #17324A; --signal: #A9D2EE; --signal-soft: #17324A; --code-bg: #101A23;
   color-scheme: dark;
 }
 
@@ -103,7 +105,7 @@ p { margin: 0; }
   margin-bottom: 16px;
 }
 .hero .wrap > div:first-child { container-type: inline-size; min-width: 0; }
-.hero h1 { font-size: clamp(28px, 6vw, 64px); font-weight: 800; font-stretch: 118%; letter-spacing: -0.01em; white-space: nowrap; }
+.hero h1 { color: var(--accent); font-size: clamp(28px, 6vw, 64px); font-weight: 900; font-stretch: 118%; letter-spacing: -0.01em; white-space: nowrap; }
 @supports (font-size: 1cqi) { .hero h1 { font-size: min(76px, 9cqi); } }
 .hero .lede { margin-top: 20px; font-size: 19px; color: var(--muted); max-width: 34em; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
@@ -244,7 +246,7 @@ pre {
   border-radius: 0 12px 12px 0;
   padding: 24px;
   overflow-x: auto;
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 13px;
   line-height: 1.65;
   color: var(--ink);
@@ -253,7 +255,7 @@ pre {
 pre .c { color: var(--muted); }
 pre .k { color: var(--accent); font-weight: 500; }
 pre .s { color: var(--signal); }
-.panel-text code { font-family: var(--font-mono); font-size: 0.9em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.panel-text code { font-family: var(--font-code); font-size: 0.9em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
 
 /* Skills */
 .skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
