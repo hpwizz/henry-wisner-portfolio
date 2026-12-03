@@ -129,6 +129,7 @@ p { margin: 0; }
   display: flex; justify-content: space-between;
 }
 .board h2 .live { color: var(--accent); }
+.board h2.board-sub { margin-bottom: 8px; }
 .board-row { padding-block: 14px; border-bottom: 1px solid var(--line); }
 .board-row:last-child { border-bottom: 0; padding-bottom: 0; }
 .board-row .label { font-size: 14px; color: var(--muted); }
@@ -137,7 +138,8 @@ p { margin: 0; }
 .case .result b { display: block; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
 .board { container-type: inline-size; min-width: 0; }
 .board-row .value.tools { font-size: 13px; font-stretch: 100%; white-space: nowrap; }
-@supports (font-size: 1cqi) { .board-row .value.tools { font-size: min(18px, 3.45cqi); } }
+.board-row .value.tools { display: flex; justify-content: space-between; gap: 6px; }
+@supports (font-size: 1cqi) { .board-row .value.tools { font-size: min(18px, 3.05cqi); } }
 .board-row .value {
   font-family: var(--font-display); font-weight: 700; font-stretch: 112%;
   font-size: 24px; font-variant-numeric: tabular-nums;
@@ -318,8 +320,8 @@ img { max-width: 100%; }
         <a class="btn ghost" href="#sql">Read SQL samples</a>
       </div>
     </div>
-    <aside class="board" aria-label="At a glance">
-      <h2><span>At a glance</span></h2>
+    <aside class="board" aria-label="Experience">
+      <h2><span>Experience</span></h2>
       <div class="board-row stats">
         <div>
           <div class="value">16+ years</div>
@@ -331,8 +333,8 @@ img { max-width: 100%; }
         </div>
       </div>
       <div class="board-row">
-        <div class="label">Main tools</div>
-        <div class="value tools">BigQuery · Claude · Sheets · Excel · Looker · Hex · CRMs</div>
+        <h2 class="board-sub"><span>Main tools</span></h2>
+        <div class="value tools" role="text" aria-label="BigQuery, Claude, Sheets, Looker, BI reporting, CRMs, APIs"><span>BigQuery</span><span aria-hidden="true">·</span><span>Claude</span><span aria-hidden="true">·</span><span>Sheets</span><span aria-hidden="true">·</span><span>Looker</span><span aria-hidden="true">·</span><span>BI reporting</span><span aria-hidden="true">·</span><span>CRMs</span><span aria-hidden="true">·</span><span>APIs</span></div>
       </div>
     </aside>
   </div>
@@ -343,8 +345,8 @@ img { max-width: 100%; }
 <section class="block" id="work">
   <div class="wrap">
     <div class="section-head">
-      <h2>Case studies</h2>
-      <p>Each project covers the question, the data, what I built, and the judgment calls that make the numbers trustworthy. Screenshots are rebuilt mockups of the dashboards, with the figures replaced by x’s.</p>
+      <h2>Sample projects</h2>
+      <p>Each project covers the questions, the data, what I built, and the judgment calls that made the numbers trustworthy. Screenshots are rebuilt mockups of the dashboards, with the figures replaced by x’s.</p>
     </div>
 
     <div class="cases">
@@ -352,7 +354,7 @@ img { max-width: 100%; }
       <article class="case">
         <div>
           <div class="case-meta">Post-election review · 2024 cycle</div>
-          <h3>Annual Program Reviews</h3>
+          <h3>1) Annual Program Reviews</h3>
           <p class="sub">Who our program reached, how they engaged, and whether we impacted campus turnout or voting culture.</p>
           <p class="result"><b>Result</b>A memo and dashboard reviewing our program's toplines, the historical context of that work, and its impact on voter turnout.</p>
           <div class="tags"><span>Voter file match</span><span>Turnout analysis</span><span>Multi-channel outreach</span><span>Looker Studio</span></div>
@@ -401,7 +403,7 @@ img { max-width: 100%; }
       <article class="case">
         <div>
           <div class="case-meta">Live results · Election night 2026</div>
-          <h3>Election Night Tracker</h3>
+          <h3>2) Election Night Tracker</h3>
           <p class="sub">Campus turnout and vote share against comparison campuses, plus every race leadership was watching.</p>
           <p class="result"><b>Result</b>Leadership, Communications, Social, and Development teams used the tracker live to report campus results against historical comparisons.</p>
           <div class="tags"><span>AP results</span><span>Precinct geography</span><span>Live refresh</span><span>Comparison design</span></div>
@@ -438,7 +440,7 @@ img { max-width: 100%; }
       <article class="case">
         <div>
           <div class="case-meta">Trend analysis · 2018 / 2022 / 2026</div>
-          <h3>Youth Early Vote Comparisons</h3>
+          <h3>3) Youth Early Vote Comparisons</h3>
           <p class="sub">Is youth early voting ahead of past cycles, while voting is still under way?</p>
           <p class="result"><b>Result</b>Flagged low youth ballot return rates in Michigan and Pennsylvania, which led to an extra text and social campaign in both states. Michigan ended up surging and surpassing past years, while Pennsylvania continued to trail 2022.</p>
           <div class="tags"><span>Time-aligned comparison</span><span>BigQuery</span><span>State drill-down</span></div>
@@ -475,7 +477,7 @@ img { max-width: 100%; }
       <article class="case">
         <div>
           <div class="case-meta">Program analytics · 2026 cycle</div>
-          <h3>VOTE-E Dashboard</h3>
+          <h3>4) VOTE-E Dashboard</h3>
           <p class="sub">Reporting for a chatbot that helps young people register and plan to vote.</p>
           <p class="result"><b>Result</b>Showed YouTube content was best at converting, and moved partner outreach to prioritize YouTube where possible.</p>
           <div class="tags"><span>BigQuery</span><span>Funnel analysis</span><span>Attribution</span><span>Voter file match</span></div>
@@ -776,10 +778,10 @@ precinct_shapes <span class="k">AS</span> (
           <li>Voter file data and matching</li>
           <li>Modeled turnout and support scores</li>
           <li>Early vote and ballot return files</li>
-          <li>CRM and outreach data (text, call, volunteer shifts)</li>
+          <li>CRM and outreach data</li>
           <li>AP election results</li>
           <li>Precinct geography</li>
-          <li>Public data such as IPEDS and US Census</li>
+          <li>Public data, such as IPEDS and US Census</li>
         </ul>
       </div>
       <div>
@@ -802,10 +804,10 @@ precinct_shapes <span class="k">AS</span> (
         <h3>Methods</h3>
         <ul>
           <li>Funnel and conversion analysis</li>
-          <li>Time-aligned comparisons across election cycles</li>
+          <li>Time-aligned comparisons across years</li>
           <li>Control groups for program evaluation</li>
-          <li>Turnout/support against modeled turnout/support</li>
-          <li>Layered, multi-channel contact analysis</li>
+          <li>Turnout against modeled turnout</li>
+          <li>Layered, multi-channel analysis</li>
           <li>A/B testing</li>
           <li>Cost-aware query design</li>
         </ul>
